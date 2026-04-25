@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poema Musical</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,300;1,500&display=swap');
+
+        * { box-sizing: border-box; }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%; width: 100%;
+            display: flex; justify-content: center; align-items: center; 
+            background: #000 url('https://i.postimg.cc/KvpNPKHt/569d97c573a8403b400c3eb33883e64e.jpg') no-repeat center center fixed;
+            background-size: cover; overflow: hidden;
+        }
+
+        /* Sobre de Correo Inicial */
+        #contenedor-inicio {
+            position: absolute;
+            z-index: 100;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .sobre-animado {
+            font-size: 80px;
+            filter: drop-shadow(0 0 15px #00fffb);
+            animation: flotar 2s infinite ease-in-out;
+        }
+
+        .texto-inicio {
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            margin-top: 15px;
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #ff00c1;
+            font-weight: 500;
+        }
+
+        @keyframes flotar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Tarjeta sin bordes */
+        .glass-card {
+            width: 90%; max-width: 450px; height: 400px;
+            background: rgba(0, 0, 0, 0.4); /* Fondo más suave */
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border: none; /* Eliminamos los bordes */
+            border-radius: 30px; padding: 20px;
+            display: none; flex-direction: column;
+            z-index: 10; margin-top: -80px;
+        }
+
+        /* Área de texto con letra muy grande */
+        .text-scroll { 
+            overflow-y: hidden; 
+            flex-grow: 1; 
+            scrollbar-width: none; 
+        }
+        .text-scroll::-webkit-scrollbar { display: none; }
+
+        #typing-text {
+            font-family: 'Montserrat', sans-serif;
+            color: #ffffff; 
+            font-size: 1.6rem; /* Letras aún más grandes */
+            line-height: 1.5; 
+            font-style: italic; 
+            text-align: center; 
+            white-space: pre-wrap;
+            text-shadow: 2px 2px 15px rgba(0, 0, 0, 1);
+            font-weight: 400;
+        }
+
+        .cursor { color: #00fffb; font-weight: bold; animation: parpadeo 0.8s infinite; }
+        @keyframes parpadeo { 50% { opacity: 0; } }
+
+        .estrella {
+            position: fixed; top: -10px; color: rgba(255, 255, 255, 0.6);
+            pointer-events: none; animation: caer linear forwards;
+        }
+        @keyframes caer { to { transform: translateY(110vh) rotate(360deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="contenedor-inicio" onclick="comenzarTodo()">
+        <div class="sobre-animado">💌</div>
+        <div class="texto-inicio">ABRIR MENSAJE</div>
+    </div>
+
+    <audio id="musica" loop preload="auto">
+        <source src="Kamin.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="glass-card" id="card">
+        <div class="text-scroll" id="scrollContainer">
+            <span id="typing-text"></span><span class="cursor">|</span>
+        </div>
+    </div>
+
+    <script>
+        const textoPoema = `Hace tiempo que el viento no me trae tu nombre,
+y aunque el silencio es ahora nuestro idioma,
+espero que el mundo te trate con la ternura
+de quien sabe que lleva un tesoro entre manos.
+
+Ojalá que tus miedos se hayan vuelto pequeños,
+que tus pasos encuentren siempre tierra firme,
+y que esa luz que guardas en la mirada
+no se apague ni con la tormenta más fuerte.
+
+Que te quieran con calma, sin prisa y sin dueño,
+que florezcan los sueños que un día me contaste,
+y que al final de cada jornada cansada,
+encuentres la paz que tanto buscaste.
+
+Y si un día, por error o por suerte,
+mi recuerdo te roza la memoria,
+que no sea una carga, sino un instante
+que haga un poco más dulce tu propia historia.`;
+
+        let index = 0;
+        const audio = document.getElementById("musica");
+        const scrollContainer = document.getElementById("scrollContainer");
+
+        function comenzarTodo() {
+            document.getElementById("contenedor-inicio").style.display = "none";
+            document.getElementById("card").style.display = "flex";
+            
+            audio.play().catch(e => console.log("Interacción requerida para el audio"));
+            
+            escribirTexto();
+        }
+
+        function escribirTexto() {
+            const target = document.getElementById("typing-text");
+            if (index < textoPoema.length) {
+                target.innerHTML += textoPoema.charAt(index);
+                index++;
+                
+                scrollContainer.scrollTop = scrollContainer.scrollHeight;
+                
+                setTimeout(escribirTexto, 50);
+            } else {
+                document.querySelector(".cursor").style.display = "none";
+                scrollContainer.style.overflowY = "auto";
+            }
+        }
+
+        function crearEstrella() {
+            const s = document.createElement('div');
+            s.className = 'estrella';
+            s.innerHTML = '✦';
+            s.style.left = Math.random() * 100 + 'vw';
+            s.style.fontSize = (Math.random() * 12 + 5) + 'px';
+            s.style.animationDuration = (Math.random() * 3 + 5) + 's';
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 7000);
+        }
+
+        setInterval(crearEstrella, 350);
+    </script>
+</body>
+</html>
